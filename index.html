@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Multiply</title>
+<meta name="description" content="Multiply is a practice stock trading app for the Indian market. Browse NSE and BSE companies at closing prices, then buy and sell with virtual money.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b5d63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap top">
+  <a class="logo" href="#markets" aria-label="Multiply, markets"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20 20 4M4 4l6 6M14 14l6 6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg>Multiply</a>
+  <nav aria-label="Main"><a href="#markets">Explore</a><a href="#portfolio">Portfolio</a><a href="#orders">Orders</a></nav>
+  <div class="bp" id="bp"></div>
+  <a class="me" id="me" href="#account" aria-label="Your account"></a>
+</div></header>
+<main id="main"><p class="wrap" style="padding-block:40px">Loading NSE prices…</p></main>
+<footer><div class="wrap"><p>Multiply is a practice brokerage. Prices are real and come from the National Stock Exchange of India and BSE, with BSE index history from Yahoo Finance; the money is virtual, and no order reaches the exchange. Prices are closing prices, not live. For learning only, not investment advice. Multiply is not affiliated with NSE or BSE.</p><p id="sync"></p></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" aria-hidden="true"></div>
+<script src="engine.js"></script>
+<script src="live.js"></script>
+<script src="lock.js"></script>
+<script src="app.js"></script>
+</body></html>
