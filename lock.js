@@ -53,6 +53,8 @@ const Lock = (() => {
     if(m==='confirm'){
       if(pin!==first){ const g=goal; open('create',g); msg='Those did not match. Choose your PIN again.'; return draw(); }
       const s=hex(crypto.getRandomValues(new Uint8Array(16))), h=await hash(pin,s), n=goal==='new'?name.trim():rec()?.name||'';
+      if(!L.ready()) $('lkm').textContent='Saving…'; for(let i=0;!L.ready()&&i<100;i++) await new Promise(r=>setTimeout(r,200));
+      if(!L.ready()){ open('create',goal); msg='Multiply did not finish loading. Check your internet and try again.'; return draw(); }
       L.set({s,h,name:n}); write(K,L.get()); tries={n:0,until:0}; write(TRY,null); unlocked=true; close(); return L.say?.('Your PIN is set');
     }
     const r=rec(), ok=r&&await hash(pin,r.s)===r.h;
@@ -65,12 +67,12 @@ const Lock = (() => {
     digits=''; busy=false; msg='Wrong PIN. Try again.'; draw(); $('lkd').classList.add('shake');
   }
   addEventListener('keydown',e=>{ if(!mode||e.target.id==='lkn'||e.ctrlKey||e.metaKey||e.altKey) return; if(/^\d$/.test(e.key)) key(e.key); else if(e.key==='Backspace'){ e.preventDefault(); key('⌫'); } });
-  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&can&&rec()?.h&&mode!=='forgot'&&!(mode==='enter'&&goal==='unlock')){ unlocked=false; open('enter','unlock'); } }); // lock on leaving, so it is already locked on return
-  L.early=()=>{ if(can&&read(K)?.h) open('enter','unlock'); };          // before the account has loaded
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&can&&rec()?.h&&mode!=='forgot'&&!(mode==='enter'&&goal==='unlock')){ unlocked=false; open('enter','unlock'); } else if(document.hidden&&can&&!mode&&!rec()?.h&&!read(K+'-off')){ unlocked=false; open('create','new'); } }); // lock on leaving, so it is already locked on return
+  L.early=()=>{ if(!can) return; const p=read('multiply-in')?.st?.pin; if(!read(K)?.h&&p?.h) write(K,p); if(read(K)?.h) open('enter','unlock'); else if(!read(K+'-off')) open('create','new'); };          // before the account has loaded
   L.sync=()=>{ if(!can||!L.ready()) return; const r=L.get(), old=read(K);  // once it has, or when another device changed the PIN
     if(!r?.h){ write(K,null); if(mode==='enter'||mode==='forgot') close(); return; }
     write(K,r); if(!unlocked&&!mode) open('enter','unlock'); else if(mode==='enter'&&!busy&&(old?.h!==r.h||old?.name!==r.name)) draw(); };
-  L.offer=()=>{ if(can&&L.ready()&&!L.get()?.h&&!mode&&!read(K+'-off')) open('create','new'); };
+  L.offer=()=>{ if(can&&!unlocked&&L.ready()&&!L.get()?.h&&!mode&&!read(K+'-off')) open('create','new'); };
   L.create=()=>open('create','new'); L.change=()=>open('enter','change'); L.off=()=>open('enter','off'); L.now=()=>{unlocked=false;open('enter','unlock')}; L.can=can;
   return L;
 })();

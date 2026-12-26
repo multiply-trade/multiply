@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=503e43e244">
 </head><body>
 <header><div class="wrap top">
   <a class="logo" href="#markets" aria-label="Multiply, markets"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20 20 4M4 4l6 6M14 14l6 6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="square"/></svg>Multiply</a>
@@ -21,8 +21,14 @@
 <footer><div class="wrap"><p>Multiply is a practice brokerage. Prices are real and come from the National Stock Exchange of India and BSE, with BSE index history from Yahoo Finance; the money is virtual, and no order reaches the exchange. Prices are closing prices, not live. For learning only, not investment advice. Multiply is not affiliated with NSE or BSE.</p><p id="sync"></p></div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="tip" aria-hidden="true"></div>
-<script src="engine.js"></script>
-<script src="live.js"></script>
-<script src="lock.js"></script>
-<script src="app.js"></script>
+<script src="engine.js?v=503e43e244"></script>
+<script src="live.js?v=503e43e244"></script>
+<script src="lock.js?v=503e43e244"></script>
+<script src="app.js?v=503e43e244"></script>
+<script>
+(()=>{ const V='503e43e244',at=Date.now();
+  fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.v!==V&&sessionStorage.getItem('multiply-v')!==j.v){ sessionStorage.setItem('multiply-v',j.v); location.reload(); } }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-at>36e5) location.reload(); }); // back after an hour: load the latest prices
+})();
+</script>
 </body></html>

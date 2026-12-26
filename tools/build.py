@@ -32,7 +32,13 @@ a=ed(rd('app.js'),[
 ],'app.js')
 a=re.sub(r"\n \$\{Live\.state==='off'&&ui\.setup\?`<div class=\"wrap setup\">.*?</div>`:''\}</div>`;","</div>`;",a,flags=re.S)
 assert 'claude.ai' not in a
-l=ed(rd('lock.js'),[("signing in to Claude is what protects the account.","the account itself is saved only in this browser."),("in the person's own private account record and this browser","in this browser")],'lock.js')
+l=ed(rd('lock.js'),[("signing in to Claude is what protects the account.","the account itself is saved only in this browser."),("in the person's own private account record and this browser","in this browser"),
+ # the PIN page shows at once, before prices load, and again on coming back
+ ("L.early=()=>{ if(can&&read(K)?.h) open('enter','unlock'); };","L.early=()=>{ if(!can) return; const p=read('multiply-in')?.st?.pin; if(!read(K)?.h&&p?.h) write(K,p); if(read(K)?.h) open('enter','unlock'); else if(!read(K+'-off')) open('create','new'); };"),
+ ("L.offer=()=>{ if(can&&","L.offer=()=>{ if(can&&!unlocked&&"),
+ ("{ unlocked=false; open('enter','unlock'); } });","{ unlocked=false; open('enter','unlock'); } else if(document.hidden&&can&&!mode&&!rec()?.h&&!read(K+'-off')){ unlocked=false; open('create','new'); } });"),
+ ("      L.set({s,h,name:n}); write(K,L.get());","      if(!L.ready()) $('lkm').textContent='Saving…'; for(let i=0;!L.ready()&&i<100;i++) await new Promise(r=>setTimeout(r,200));\n      if(!L.ready()){ open('create',goal); msg='Multiply did not finish loading. Check your internet and try again.'; return draw(); }\n      L.set({s,h,name:n}); write(K,L.get());"),
+],'lock.js')
 for n,s in (('index.html',h),('app.js',a),('lock.js',l)): open(f'{out}/{n}','w',encoding='utf-8').write(s)
 for n in ('engine.js','live.js','style.css'): shutil.copy(f'{src}/{n}',out)
 for p in glob.glob(src+'/data/*.json'): shutil.copy(p,out+'/data')
@@ -40,5 +46,17 @@ for p in glob.glob(src+'/data/*.json'): shutil.copy(p,out+'/data')
 for p in glob.glob(os.path.dirname(os.path.abspath(__file__))+'/icons/*.png'): shutil.copy(p,out)
 json.dump({'name':'Multiply','short_name':'Multiply','description':'Practice stock trading with virtual money','id':'./','start_url':'./','scope':'./','display':'standalone','background_color':'#0b5d63','theme_color':'#0b5d63',
  'icons':[{'src':f'icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':u} for n in (192,512) for u in ('any','maskable')]},open(out+'/manifest.webmanifest','w'))
+# Browsers keep files for 10 minutes. Versioned names stop old and new code mixing, and the page checks for a newer version each time it opens.
+import hashlib
+v=hashlib.sha256(b''.join(open(f'{out}/{n}','rb').read() for n in ('index.html','app.js','engine.js','live.js','lock.js','style.css'))).hexdigest()[:10]
+h=re.sub(r'(src|href)="((?:app|engine|live|lock)\.js|style\.css)"',rf'\1="\2?v={v}"',h)
+h=ed(h,[('</body>',"""<script>
+(()=>{ const V='%s',at=Date.now();
+  fetch('version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.v!==V&&sessionStorage.getItem('multiply-v')!==j.v){ sessionStorage.setItem('multiply-v',j.v); location.reload(); } }).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&Date.now()-at>36e5) location.reload(); }); // back after an hour: load the latest prices
+})();
+</script>
+</body>""" % v)],'index.html')
+open(out+'/index.html','w',encoding='utf-8').write(h); json.dump({'v':v},open(out+'/version.json','w'))
 open(out+'/.nojekyll','w').close()
 print('built',len(os.listdir(out+'/data')),'data files')
