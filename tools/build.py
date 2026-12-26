@@ -26,6 +26,7 @@ a=ed(rd('app.js'),[
  ("NSE prices update about once a minute during market hours, 1 to 3 minutes behind, once live prices are on. Companies only on BSE show closing prices.","No. This site shows closing prices, updated each trading day after the market closes."),
  ("Orders are checked only while this app is open. When you come back, that day’s high and low count too, but days you skipped do not.","Orders are checked when you open this site, against the latest trading day’s prices. Days you skipped are not checked."),
  ("||!window.claude?",'?'),
+ ("if(st.opened) Lock.offer();","Lock.offer();"), # the PIN page comes first, even before an account is opened
  ("Practice orders use its live NSE price,","Practice orders use its NSE price,"),
  ("whenever this app is open with live prices","whenever you open this app, using that day's prices"),
 ],'app.js')

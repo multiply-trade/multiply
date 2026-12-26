@@ -114,7 +114,7 @@ async function load(){
     } else { where='local'; if(valid(loc?.st)) adopt(loc.st); }
     ready=true;
   }catch(e){ loadError='Your saved account did not load.'; }
-  splits(); settle(); auto(); needAll(); note(); render(); Lock.sync(); if(st.opened) Lock.offer();
+  splits(); settle(); auto(); needAll(); note(); render(); Lock.sync(); Lock.offer();
 }
 
 /* ---------- charts ---------- */
